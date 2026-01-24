@@ -31,11 +31,12 @@ export type Account = {
   id: string
   code: string
   name: string
-  account_type: "Asset" | "Liability" | "Equity" | "Revenue" | "Expense" | string
-  account_type_id?: string
+  account_type?: string
+  account_type_id: string
   parent_account_id?: string
   description?: string
   is_active: boolean
+  is_header: boolean
   level: number
   lft?: number
   rgt?: number

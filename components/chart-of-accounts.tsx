@@ -442,7 +442,7 @@ export default function ChartOfAccounts() {
   const renderAccountNode = (account: Account & { children?: Account[] }, level = 0) => {
     const hasChildren = account.children && account.children.length > 0
     const isExpanded = expandedNodes.has(account.id)
-    const accountTypeName = account.account_types?.name || account.account_type
+    const accountTypeName = account.account_types?.name || "Unknown"
 
     return (
       <div key={account.id} className="w-full">
@@ -490,7 +490,6 @@ export default function ChartOfAccounts() {
                   // Ensure we use the actual account_type_id UUID, not the string name
                   const accountTypeId = account.account_type_id || 
                     (account.account_types?.id) ||
-                    accountTypes.find(t => t.name === account.account_type)?.id ||
                     ""
                   
                   setAccountFormData({

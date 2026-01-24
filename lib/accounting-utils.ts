@@ -559,7 +559,6 @@ export class AccountingService {
         code: accountCode,
         name: account.name.trim(),
         description: account.description?.trim() || null,
-        account_type: accountTypeName, // Required string column
         account_type_id: account.account_type_id, // Required UUID foreign key
         parent_account_id: account.parent_account_id || null,
         is_header: account.is_header || false,
@@ -583,7 +582,8 @@ export class AccountingService {
         .from("accounts")
         .insert([insertData])
         .select(`
-          *,
+          id, code, name, description, account_type_id, parent_account_id, 
+          level, is_header, is_active, cash_flow_category, created_at, updated_at,
           account_types(*)
         `)
         .single()
@@ -598,7 +598,8 @@ export class AccountingService {
           .from("accounts")
           .insert([insertDataWithoutCategory])
           .select(`
-            *,
+            id, code, name, description, account_type_id, parent_account_id, 
+            level, is_header, is_active, created_at, updated_at,
             account_types(*)
           `)
           .single()
@@ -668,7 +669,8 @@ export class AccountingService {
         .update(updateData)
         .eq("id", accountId)
         .select(`
-          *,
+          id, code, name, description, account_type_id, parent_account_id, 
+          level, is_header, is_active, cash_flow_category, created_at, updated_at,
           account_types(*)
         `)
         .single()
@@ -704,7 +706,8 @@ export class AccountingService {
           .update(retryData)
           .eq("id", accountId)
           .select(`
-            *,
+            id, code, name, description, account_type_id, parent_account_id, 
+            level, is_header, is_active, created_at, updated_at,
             account_types(*)
           `)
           .single()
@@ -718,7 +721,8 @@ export class AccountingService {
               .update(retryData)
               .eq("id", accountId)
               .select(`
-                *,
+                id, code, name, description, account_type_id, parent_account_id, 
+                level, is_active, created_at, updated_at,
                 account_types(*)
               `)
               .single()
@@ -943,7 +947,8 @@ export class AccountingService {
       const { data, error } = await supabase
         .from("accounts")
         .select(`
-          *,
+          id, code, name, description, account_type_id, parent_account_id, 
+          level, is_header, is_active, cash_flow_category, created_at, updated_at,
           account_types(*)
         `)
         .eq("is_active", true)
@@ -2525,7 +2530,8 @@ export class AccountingService {
       const { data: account, error: accountError } = await supabase
         .from("accounts")
         .select(`
-          *,
+          id, code, name, description, account_type_id, parent_account_id, 
+          level, is_header, is_active, cash_flow_category, created_at, updated_at,
           account_types(*)
         `)
         .eq("id", accountId)
@@ -2611,7 +2617,7 @@ export class AccountingService {
       // Get sub-accounts if any
       const { data: subAccounts, error: subAccountsError } = await supabase
         .from("accounts")
-        .select("*")
+        .select("id, code, name, description, account_type_id, parent_account_id, level, is_header, is_active, cash_flow_category, created_at, updated_at")
         .eq("parent_account_id", accountId)
         .eq("is_active", true)
         .order("code")
@@ -2655,7 +2661,8 @@ export class AccountingService {
       const { data: accounts, error: accountsError } = await supabase
         .from("accounts")
         .select(`
-          *,
+          id, code, name, description, account_type_id, parent_account_id, 
+          level, is_header, is_active, cash_flow_category, created_at, updated_at,
           account_types(*)
         `)
         .eq("is_active", true)
@@ -2680,7 +2687,7 @@ export class AccountingService {
               account_id: account.id,
               account_code: account.code,
               account_name: account.name,
-              account_type: account.account_types?.name || account.account_type,
+              account_type: account.account_types?.name || "Unknown",
               parent_account_id: account.parent_account_id,
               opening_balance: detailReport.opening_balance,
               current_balance: detailReport.current_balance,
@@ -2697,7 +2704,7 @@ export class AccountingService {
               account_id: account.id,
               account_code: account.code,
               account_name: account.name,
-              account_type: account.account_types?.name || account.account_type,
+              account_type: account.account_types?.name || "Unknown",
               parent_account_id: account.parent_account_id,
               opening_balance: 0,
               current_balance: 0,
